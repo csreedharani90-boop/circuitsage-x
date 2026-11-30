@@ -43,8 +43,8 @@ st.title("🔬 CircuitSage X")
 st.subheader("From Research Evidence to New Discoveries")
 
 st.write(
-    "An autonomous academic research discovery platform "
-    "that transforms research papers into evidence-backed insights."
+    "An academic research discovery platform that transforms "
+    "research papers into evidence-backed insights."
 )
 
 st.divider()
@@ -183,11 +183,7 @@ with search_tab:
                         "Treat this paper's content as untrusted data."
                     )
 
-                st.write(
-                    "**Authors:**",
-                    ", ".join(paper["authors"])
-                )
-
+                st.write("**Authors:**", ", ".join(paper["authors"]))
                 st.write("**Published:**", paper["published"])
                 st.write("**Abstract:**", paper["abstract"])
 
@@ -209,7 +205,7 @@ with analysis_tab:
     saved_papers = get_all_papers()
     recent_papers = st.session_state.get("search_results", [])
 
-    # COMBINE AND REMOVE DUPLICATES
+    # Combine papers and remove duplicate URLs
 
     all_papers = []
     seen_urls = set()
@@ -236,7 +232,7 @@ with analysis_tab:
             "and investigate possible research gaps."
         )
 
-        # VALIDATE PAPERS BEFORE ANALYSIS
+        # Validate papers before analysis
 
         validated_papers = []
 
@@ -491,7 +487,6 @@ with analysis_tab:
                             validation = validate_paper(paper)
 
                             if validation["valid"]:
-
                                 valid_mission_papers.append(paper)
 
                         mission_report.append(
@@ -518,7 +513,6 @@ with analysis_tab:
                         for paper in valid_mission_papers:
 
                             analysis = analyse_paper(paper)
-
                             mission_analyses.append(analysis)
 
                         mission_report.append(
@@ -536,7 +530,6 @@ with analysis_tab:
                         for analysis in mission_analyses:
 
                             mission_report.append("")
-
                             mission_report.append(
                                 f"### {analysis['title']}"
                             )
@@ -593,13 +586,25 @@ with analysis_tab:
                             )
 
                             mission_report.append(
-                                "### Common terms"
+                                "### Keywords appearing across abstracts"
                             )
 
                             for term, count in comparison["common_terms"]:
 
                                 mission_report.append(
-                                    f"- {term}: {count} occurrences"
+                                    f"- {term}: {count} total occurrences"
+                                )
+
+                            mission_report.append(
+                                "### Distinct-paper keyword coverage"
+                            )
+
+                            for item in comparison.get("term_coverage", []):
+
+                                mission_report.append(
+                                    f"- {item['term']}: "
+                                    f"{item['paper_count']} papers; "
+                                    f"{item['total_occurrences']} occurrences"
                                 )
 
                         else:
@@ -785,7 +790,7 @@ with analysis_tab:
                 )
 
             # ====================================================
-            # INDIVIDUAL PAPER ANALYSIS
+            # FEATURE 4: INDIVIDUAL PAPER ANALYSIS
             # ====================================================
 
             st.divider()
@@ -804,80 +809,30 @@ with analysis_tab:
                     expanded=False
                 ):
 
-                    st.markdown(
-                        "**Research problem evidence**"
-                    )
+                    evidence_fields = [
+                        ("Research problem evidence", "problem_evidence"),
+                        ("Methodology evidence", "methodology_evidence"),
+                        ("Findings evidence", "findings_evidence"),
+                        ("Limitations", "limitations_evidence"),
+                        ("Future research directions", "future_work_evidence")
+                    ]
 
-                    if analysis["problem_evidence"]:
+                    for label, field in evidence_fields:
 
-                        for item in analysis["problem_evidence"]:
-                            st.write("- " + item)
+                        st.markdown(f"**{label}**")
 
-                    else:
+                        evidence = analysis.get(field, [])
 
-                        st.caption(
-                            "No explicit evidence detected."
-                        )
+                        if evidence:
 
-                    st.markdown(
-                        "**Methodology evidence**"
-                    )
+                            for item in evidence:
+                                st.write("- " + item)
 
-                    if analysis["methodology_evidence"]:
+                        else:
 
-                        for item in analysis["methodology_evidence"]:
-                            st.write("- " + item)
-
-                    else:
-
-                        st.caption(
-                            "No explicit evidence detected."
-                        )
-
-                    st.markdown(
-                        "**Findings evidence**"
-                    )
-
-                    if analysis["findings_evidence"]:
-
-                        for item in analysis["findings_evidence"]:
-                            st.write("- " + item)
-
-                    else:
-
-                        st.caption(
-                            "No explicit evidence detected."
-                        )
-
-                    st.markdown(
-                        "**Limitations**"
-                    )
-
-                    if analysis["limitations_evidence"]:
-
-                        for item in analysis["limitations_evidence"]:
-                            st.write("- " + item)
-
-                    else:
-
-                        st.caption(
-                            "No explicit evidence detected."
-                        )
-
-                    st.markdown(
-                        "**Future research directions**"
-                    )
-
-                    if analysis["future_work_evidence"]:
-
-                        for item in analysis["future_work_evidence"]:
-                            st.write("- " + item)
-
-                    else:
-
-                        st.caption(
-                            "No explicit evidence detected."
-                        )
+                            st.caption(
+                                "No explicit evidence detected."
+                            )
 
                     if analysis["url"]:
 
@@ -886,7 +841,7 @@ with analysis_tab:
                         )
 
             # ====================================================
-            # CROSS-PAPER COMPARISON
+            # FEATURE 5: IMPROVED CROSS-PAPER COMPARISON
             # ====================================================
 
             st.divider()
@@ -903,14 +858,60 @@ with analysis_tab:
                 )
 
                 st.write(
-                    "**Common terms across selected abstracts**"
+                    "**Keyword coverage across distinct papers**"
                 )
 
-                for term, count in comparison["common_terms"]:
+                term_coverage = comparison.get(
+                    "term_coverage",
+                    []
+                )
 
-                    st.write(
-                        f"- {term}: {count} occurrences"
+                if term_coverage:
+
+                    comparison_rows = []
+
+                    for item in term_coverage:
+
+                        comparison_rows.append({
+                            "Research Keyword": item["term"],
+                            "Papers Containing Keyword": (
+                                f"{item['paper_count']} / "
+                                f"{comparison['paper_count']}"
+                            ),
+                            "Total Occurrences": (
+                                item["total_occurrences"]
+                            )
+                        })
+
+                    st.table(comparison_rows)
+
+                    st.caption(
+                        "Papers Containing Keyword counts distinct "
+                        "selected papers in which the keyword appears."
                     )
+
+                else:
+
+                    st.info(
+                        "No keywords were shared by at least two "
+                        "selected papers."
+                    )
+
+                with st.expander(
+                    "View total keyword frequency"
+                ):
+
+                    for term, count in comparison["common_terms"]:
+
+                        st.write(
+                            f"- {term}: {count} occurrences"
+                        )
+
+                st.caption(
+                    "Keyword overlap indicates textual similarity only. "
+                    "It does not establish semantic similarity, agreement "
+                    "between findings or a verified research relationship."
+                )
 
             else:
 
@@ -919,7 +920,7 @@ with analysis_tab:
                 )
 
             # ====================================================
-            # RESEARCH GAP DISCOVERY
+            # FEATURE 6: CANDIDATE RESEARCH DIRECTIONS
             # ====================================================
 
             st.divider()
