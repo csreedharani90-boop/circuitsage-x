@@ -115,3 +115,8 @@ CircuitSage X includes safety-oriented checks:
 - Evidence-linked research analysis.
 
 See [SAFETY.md](SAFETY.md) for further
+
+## ?? Live Demo
+
+[Click here to open CircuitSage X](https://circuitsage-x-bjd8j2wzyvrd6vcffcjybi.streamlit.app/)
+
